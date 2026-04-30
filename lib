@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const GiguMasterApp());
+
+class GiguMasterApp extends StatelessWidget {
+  const GiguMasterApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'GIGU MASTER',
+      theme: ThemeData.dark(),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final valor = TextEditingController();
+  final buscar = TextEditingController();
+  final corrida = TextEditingController();
+  String resultado = 'Aguardando cálculo';
+  final List<String> historico = [];
+  double metaDia = 300;
+  double ganhos = 0;
+
+  void calcular() {
+    final v = double.tryParse(valor.text) ?? 0;
+    final b = double.tryParse(buscar.text) ?? 0;
+    final c = double.tryParse(corrida.text) ?? 0;
+    final total = b + c;
+    if (total <= 0) return;
+
+    final r = v / total;
+    String status = '🔴 RECUSAR';
+    if (r >= 2.2) status = '🟢 ACEITAR';
+    else if (r >= 1.7) status = '🟡 ANALISAR';
+
+    setState(() {
+      resultado = 'R$ ${r.toStringAsFixed(2)}/km | $status';
+      historico.insert(0, resultado);
+      if (historico.length > 8) historico.removeLast();
+      ganhos += v;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('GIGU MASTER ORIGINAL')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: calcular,
+        child: const Icon(Icons.bubble_chart),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ListView(
+          children: [
+            Text('Meta do dia: R$ ${metaDia.toStringAsFixed(0)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('Ganhos lançados: R$ ${ganhos.toStringAsFixed(2)}'),
+            const SizedBox(height: 16),
+            TextField(controller: valor, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Valor corrida (R$)')),
+            TextField(controller: buscar, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Km até passageiro')),
+            TextField(controller: corrida, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Km corrida')),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: calcular, child: const Text('CALCULAR SCORE')),
+            const SizedBox(height: 20),
+            Text(resultado, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 20),
+            const Text('Histórico', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ...historico.map((e) => ListTile(title: Text(e))).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+}
